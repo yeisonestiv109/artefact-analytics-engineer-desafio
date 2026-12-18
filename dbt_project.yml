@@ -1,0 +1,50 @@
+name: masterplop
+version: "1.0.0"
+config-version: 2
+profile: masterplop
+
+flags:
+  send_anonymous_usage_stats: false   # sin telemetría: nada sale de la máquina
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests/sql"]
+macro-paths: ["macros"]
+analysis-paths: ["analyses"]
+target-path: target
+clean-targets: [target, dbt_packages]
+
+vars:
+  # Ubicación de los archivos crudos (relativa a la raíz del repo)
+  raw_data_path: data/raw
+  # --- Parámetros de la campaña de cashback (configuración como datos, ver docs/decisiones.md D6) ---
+  cashback_month_start: "2024-05-01"   # primer día del mes de la campaña
+  cashback_country: Chile              # país de emisión de la tarjeta (canónico)
+  cashback_product_type: Crédito       # tipo de tarjeta elegible (canónico)
+  cashback_rate: 0.07                  # 7 %
+  cashback_cap_usd: 50                 # tope por tarjeta en el mes
+
+seeds:
+  masterplop:
+    +schema: seeds
+    mcg_list:
+      +column_types: {mcg_id: integer, mcg_name: varchar}
+    product_type_mapping:
+      +column_types: {product_type_raw: varchar, product_type: varchar}
+    country_mapping:
+      +column_types: {country_raw: varchar, country_name: varchar, country_iso2: varchar, un_subregion: varchar, is_south_america: boolean}
+
+models:
+  masterplop:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: view
+      +schema: intermediate
+    marts:
+      +materialized: table
+      core:
+        +schema: core
+      kpis:
+        +schema: kpis

@@ -1,0 +1,37 @@
+version: 2
+
+sources:
+  - name: masterplop
+    description: "Archivos entregados por el equipo de Data de Masterplop (no versionados, ver data/README.md)."
+    tables:
+      - name: db_transac
+        description: >
+          Transacciones de tarjetas, ene–jun 2024. Se lee todo como texto (all_varchar) para que el
+          tipado y la limpieza sean explícitos en staging, no inferidos por el motor.
+        config:
+          external_location: "read_csv('{{ var('raw_data_path') }}/db_transac.csv', header = true, all_varchar = true)"
+        columns:
+          - name: card_id
+            description: Número único de tarjeta.
+          - name: product_name
+            description: Nombre del producto (P1..P5).
+          - name: product_type
+            description: Tipo de producto con grafías mixtas (Credit/Credito/Crédito, Debit/Debito/Débito).
+          - name: amt
+            description: Monto de la transacción en USD. Contiene 2.400 valores negativos.
+          - name: is_xb
+            description: Flag de transacción internacional. NO confiable (ver decisiones H7).
+          - name: is_contactless
+            description: 1 si la transacción fue contactless.
+          - name: prch_date
+            description: Fecha de compra, formatos dd/mm/aaaa y dd-mm-aaaa.
+          - name: prch_time
+            description: Hora de compra, formatos hh:mm:ss y hh.mm.ss.
+          - name: ctry_card
+            description: País de emisión de la tarjeta (grafías mixtas).
+          - name: ctry_mrch
+            description: País del comercio (grafías mixtas).
+          - name: mrch
+            description: Nombre del comercio.
+          - name: mcg_id
+            description: Identificador del Merchant Category Group. Incluye el id 35, ausente del maestro.

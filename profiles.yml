@@ -1,0 +1,8 @@
+# Perfil local sin secretos: DuckDB embebido en un archivo (ignorado por git).
+masterplop:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: masterplop.duckdb
+      threads: 4

@@ -1,0 +1,25 @@
+# Datos del cliente: NO se versionan (confidenciales; el CSV supera 100 MB)
+data/raw/*
+!data/raw/.gitkeep
+*.duckdb
+*.duckdb.wal
+# dbt
+target/
+dbt_packages/
+logs/
+.user.yml
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+# SO / editores
+.DS_Store
+.vscode/
+.idea/
+# Claude Code local
+.claude/settings.local.json
+
+# Material del desafío (confidencial, se usa solo localmente)
+docs/challenge/
+assets/masterplop_logo.png

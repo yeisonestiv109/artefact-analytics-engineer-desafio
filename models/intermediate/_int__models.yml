@@ -1,0 +1,62 @@
+version: 2
+
+models:
+  - name: int_transactions_enriched
+    description: Transacciones con MCG, región, trimestre y flags de negocio. Mismo grano que staging.
+    columns:
+      - name: transaction_id
+        data_tests: [unique, not_null]
+      - name: purchase_year_quarter
+        data_tests:
+          - not_null
+      - name: mcg_name
+        data_tests: [not_null]
+      - name: is_card_country_south_america
+        data_tests: [not_null]
+
+  - name: int_cashback_by_card
+    description: >
+      Cashback por tarjeta del segmento de la campaña (parámetros en vars). 1 fila por tarjeta del segmento
+      con ≥ 1 compra válida en el mes; cashback_usd = LEAST(tasa × gasto elegible, tope).
+    columns:
+      - name: card_id
+        data_tests: [unique, not_null]
+      - name: cashback_usd
+        data_tests: [not_null]
+
+unit_tests:
+  - name: test_cashback_rules
+    description: >
+      Verifica cada regla del cashback con casos mínimos: tope por tarjeta sobre el total del mes,
+      exclusión de compras en Chile, de débito, de tarjetas no chilenas, de otros meses y de montos negativos,
+      y que is_xb se ignore (manda ctry_mrch).
+    model: int_cashback_by_card
+    given:
+      - input: ref('int_transactions_enriched')
+        rows:
+          # A: 2 compras en el extranjero que suman 1.000 → 70 → topa en 50
+          - {card_id: A, product_type: Crédito, card_country: Chile, merchant_country: Perú,      purchase_date: 2024-05-03, amount_usd: 600, is_valid_purchase: true,  is_xb_flag_raw: true}
+          - {card_id: A, product_type: Crédito, card_country: Chile, merchant_country: Argentina, purchase_date: 2024-05-31, amount_usd: 400, is_valid_purchase: true,  is_xb_flag_raw: true}
+          # B: 100 en el extranjero → 7; la compra en Chile no suma
+          - {card_id: B, product_type: Crédito, card_country: Chile, merchant_country: Brasil,    purchase_date: 2024-05-10, amount_usd: 100, is_valid_purchase: true,  is_xb_flag_raw: false}
+          - {card_id: B, product_type: Crédito, card_country: Chile, merchant_country: Chile,     purchase_date: 2024-05-10, amount_usd: 900, is_valid_purchase: true,  is_xb_flag_raw: true}
+          # C: solo compra en Chile (aunque is_xb = 1) → en el segmento, pero premio 0
+          - {card_id: C, product_type: Crédito, card_country: Chile, merchant_country: Chile,     purchase_date: 2024-05-15, amount_usd: 300, is_valid_purchase: true,  is_xb_flag_raw: true}
+          # D: débito chilena → fuera del segmento
+          - {card_id: D, product_type: Débito,  card_country: Chile, merchant_country: Perú,      purchase_date: 2024-05-15, amount_usd: 300, is_valid_purchase: true,  is_xb_flag_raw: true}
+          # E: crédito peruana → fuera del segmento
+          - {card_id: E, product_type: Crédito, card_country: Perú,  merchant_country: Chile,     purchase_date: 2024-05-15, amount_usd: 300, is_valid_purchase: true,  is_xb_flag_raw: true}
+          # F: compras fuera de mayo (30-abr y 01-jun) → no suman; solo cuenta la de mayo (10 → 0,70)
+          - {card_id: F, product_type: Crédito, card_country: Chile, merchant_country: Perú,      purchase_date: 2024-04-30, amount_usd: 500, is_valid_purchase: true,  is_xb_flag_raw: true}
+          - {card_id: F, product_type: Crédito, card_country: Chile, merchant_country: Perú,      purchase_date: 2024-06-01, amount_usd: 500, is_valid_purchase: true,  is_xb_flag_raw: true}
+          - {card_id: F, product_type: Crédito, card_country: Chile, merchant_country: Perú,      purchase_date: 2024-05-01, amount_usd: 10,  is_valid_purchase: true,  is_xb_flag_raw: true}
+          # G: monto negativo en el extranjero → no resta; premio sobre 200 = 14
+          - {card_id: G, product_type: Crédito, card_country: Chile, merchant_country: Perú,      purchase_date: 2024-05-20, amount_usd: 200, is_valid_purchase: true,  is_xb_flag_raw: true}
+          - {card_id: G, product_type: Crédito, card_country: Chile, merchant_country: Perú,      purchase_date: 2024-05-21, amount_usd: -150, is_valid_purchase: false, is_xb_flag_raw: true}
+    expect:
+      rows:
+        - {card_id: A, eligible_purchases: 2, eligible_spend_usd: 1000, cashback_usd: 50,   is_capped: true}
+        - {card_id: B, eligible_purchases: 1, eligible_spend_usd: 100,  cashback_usd: 7,    is_capped: false}
+        - {card_id: C, eligible_purchases: 0, eligible_spend_usd: 0,    cashback_usd: 0,    is_capped: false}
+        - {card_id: F, eligible_purchases: 1, eligible_spend_usd: 10,   cashback_usd: 0.7,  is_capped: false}
+        - {card_id: G, eligible_purchases: 1, eligible_spend_usd: 200,  cashback_usd: 14,   is_capped: false}

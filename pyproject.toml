@@ -1,0 +1,17 @@
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "I", "UP", "S"]
+ignore = [
+  "S101",  # assert es la forma idiomática de pytest
+  "S608",  # SQL armado solo con constantes internas, sin input externo
+  "E501",  # plantilla HTML y SQL embebidos: partirlos empeora la lectura
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["conftest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/python"]

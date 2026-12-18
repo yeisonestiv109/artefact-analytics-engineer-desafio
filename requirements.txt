@@ -1,0 +1,10 @@
+# Versiones fijadas para reproducibilidad (probado con Python 3.13)
+dbt-core==1.12.8
+dbt-duckdb==1.12.0
+duckdb==2.0.1
+pandas==3.1.2
+openpyxl==3.1.5
+pytest==9.2.0
+sqlfluff==4.6.0
+sqlfluff-templater-dbt==4.6.0
+ruff==0.16.9

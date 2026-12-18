@@ -1,0 +1,47 @@
+version: 2
+
+models:
+  - name: fct_transactions
+    description: >
+      Hechos de transacciones. Grano: 1 fila por transacción registrada en db_transac.csv.
+      Incluye filas no válidas (monto ≤ 0) con is_valid_purchase = false.
+    columns:
+      - name: transaction_id
+        data_tests: [unique, not_null]
+      - name: card_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_cards')
+                field: card_id
+      - name: mcg_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_mcg')
+                field: mcg_id
+      - name: purchase_year_quarter
+        data_tests: [not_null]
+
+  - name: dim_cards
+    description: 1 fila por tarjeta. El test unique detecta tarjetas con atributos contradictorios.
+    columns:
+      - name: card_id
+        data_tests: [unique, not_null]
+      - name: product_type
+        data_tests: [not_null]
+      - name: card_country
+        data_tests: [not_null]
+
+  - name: dim_mcg
+    description: Maestro MCG + ids huérfanos observados (is_catalogued = false).
+    columns:
+      - name: mcg_id
+        data_tests: [unique, not_null]
+
+  - name: dim_countries
+    columns:
+      - name: country_name
+        data_tests: [unique, not_null]

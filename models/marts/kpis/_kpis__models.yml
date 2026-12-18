@@ -1,0 +1,66 @@
+version: 2
+
+models:
+  - name: kpi_volumen_tarjetas
+    description: "KPI 1 · Volumen: tarjetas distintas con ≥ 1 compra válida, por tipo y trimestre."
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [product_type, purchase_year_quarter]
+    columns:
+      - name: active_cards
+        data_tests: [not_null]
+
+  - name: kpi_ticket_trimestral
+    description: "KPI 2 · Ticket Trimestral: gasto total de crédito / tarjetas de crédito activas, por trimestre."
+    columns:
+      - name: purchase_year_quarter
+        data_tests: [unique, not_null]
+      - name: avg_spend_per_card_usd
+        data_tests: [not_null]
+
+  - name: kpi_ticket_regional
+    description: >
+      KPI 3 · Ticket Regional: monto promedio por transacción de crédito, por producto, en Sudamérica.
+      country_basis = card (principal: país de emisión) | merchant (sensibilidad: país del comercio).
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [country_basis, product_name]
+
+  - name: kpi_ticket_regional_pais
+    description: KPI 3 (detalle) · ticket promedio de crédito por país sudamericano de emisión × producto.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [card_country, product_name]
+
+  - name: kpi_top_comercios
+    description: "KPI 4 · Top Comercios: % del gasto total por MCG, con ranking e indicador is_top_10."
+    columns:
+      - name: mcg_id
+        data_tests: [unique, not_null]
+      - name: spend_share_pct
+        data_tests: [not_null]
+
+  - name: kpi_adopcion_contactless
+    description: "KPI 5 · Adopción Tecnológica: % del gasto contactless por país, ordenado de mayor a menor."
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [country_basis, country_name]
+
+  - name: mart_cashback_tarjetas
+    description: Reto cashback · detalle por tarjeta (premio exacto, premio pagado en centavos, flags).
+    columns:
+      - name: card_id
+        data_tests: [unique, not_null]
+
+  - name: kpi_cashback_resumen
+    description: Reto cashback · respuesta ejecutiva (costo total y tarjetas impactadas). 1 fila.
+
+  - name: kpi_cashback_sensibilidad
+    description: Reto cashback · cuánto cambiaría el resultado con decisiones alternativas (incorrectas).
+
+  - name: mart_data_quality
+    description: Hallazgos de calidad de datos cuantificados en cada corrida.

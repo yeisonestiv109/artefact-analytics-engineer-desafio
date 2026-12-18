@@ -1,0 +1,23 @@
+country_raw,country_name,country_iso2,un_subregion,is_south_america
+Argentina,Argentina,AR,South America,true
+Bolivia,Bolivia,BO,South America,true
+Brasil,Brasil,BR,South America,true
+Brazil,Brasil,BR,South America,true
+Chile,Chile,CL,South America,true
+Colombia,Colombia,CO,South America,true
+Ecuador,Ecuador,EC,South America,true
+Paraguay,Paraguay,PY,South America,true
+Peru,Perú,PE,South America,true
+Perú,Perú,PE,South America,true
+Uruguay,Uruguay,UY,South America,true
+Costa Rica,Costa Rica,CR,Central America,false
+El Salvador,El Salvador,SV,Central America,false
+Guatemala,Guatemala,GT,Central America,false
+Honduras,Honduras,HN,Central America,false
+Mexico,México,MX,Central America,false
+México,México,MX,Central America,false
+Nicaragua,Nicaragua,NI,Central America,false
+Panama,Panamá,PA,Central America,false
+Panamá,Panamá,PA,Central America,false
+Republica Dominicana,República Dominicana,DO,Caribbean,false
+República Dominicana,República Dominicana,DO,Caribbean,false

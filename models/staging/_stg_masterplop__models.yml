@@ -1,0 +1,65 @@
+version: 2
+
+models:
+  - name: stg_masterplop__transactions
+    description: >
+      Transacciones tipadas y con grafías normalizadas. 1 fila por fila de db_transac.csv (sin filtros).
+    columns:
+      - name: transaction_id
+        description: Llave sustituta md5 de las 12 columnas crudas (la fuente no trae ID).
+        data_tests: [unique, not_null]
+      - name: card_id
+        data_tests: [not_null]
+      - name: product_name
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [P1, P2, P3, P4, P5]
+      - name: product_type
+        description: Tipo canónico. NULL = grafía nueva sin mapear → el test falla (fail loud).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [Crédito, Débito, Prepago]
+      - name: amount_usd
+        data_tests: [not_null]
+      - name: purchase_date
+        description: Fecha parseada desde dd/mm/aaaa o dd-mm-aaaa. NULL = formato desconocido → test falla.
+        data_tests: [not_null]
+      - name: purchase_time
+        data_tests: [not_null]
+      - name: card_country
+        description: País de emisión canónico (seed country_mapping).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_masterplop__countries')
+                field: country_name
+      - name: merchant_country
+        description: País del comercio canónico (seed country_mapping).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_masterplop__countries')
+                field: country_name
+      - name: mcg_id
+        data_tests: [not_null]
+
+  - name: stg_masterplop__mcg
+    description: Maestro de Merchant Category Groups.
+    columns:
+      - name: mcg_id
+        data_tests: [unique, not_null]
+      - name: mcg_name
+        data_tests: [unique, not_null]
+
+  - name: stg_masterplop__countries
+    description: Países canónicos con ISO-3166 alfa-2 y subregión UN M49.
+    columns:
+      - name: country_name
+        data_tests: [unique, not_null]
+      - name: country_iso2
+        data_tests: [unique, not_null]
