@@ -39,4 +39,3 @@ Cashback: 178.608,88 USD pagados · 4.029 tarjetas · 2.681 topadas. fct_transac
 ## Seguridad
 - `data/raw/` y `*.duckdb` están en `.gitignore`: no versionar datos del cliente ni IDs/enlaces de su Drive.
 - Sin secretos en el repo. Telemetría de dbt desactivada (`flags.send_anonymous_usage_stats: false`).
-- No publicar, subir a GitHub ni enviar correos sin aprobación explícita del autor.

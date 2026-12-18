@@ -52,14 +52,14 @@ Tablas completas: dashboard o `kpis.*` en `masterplop.duckdb` tras `make build`.
 
 ---
 
-## 2. Cómo ejecutar (≈ 1 minuto)
+## 2. Cómo ejecutar (≈ 35 s más la instalación)
 
 Requisitos: Python 3.11+ y `make`. Copie los archivos del desafío a `data/raw/` (no se versionan, ver
 [`data/README.md`](data/README.md)).
 
 ```bash
 make setup        # venv + dependencias con versiones fijadas
-make all          # verifica SHA-256 → dbt build (19 modelos + 64 tests) → SQL puro → reconciliación pytest → dashboard
+make all          # verifica SHA-256 → dbt build (19 modelos + 63 tests de datos + 1 unit test) → SQL puro → reconciliación pytest → dashboard
 open dashboard/index.html
 ```
 
