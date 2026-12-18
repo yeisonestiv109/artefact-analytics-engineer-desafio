@@ -21,7 +21,7 @@ scenarios as (
 
     select
         1 as scenario_order,
-        'Correcto: ctry_mrch ≠ Chile, solo compras > 0, tope por tarjeta' as scenario,
+        'Escenario elegido: ctry_mrch ≠ Chile, solo compras > 0, tope por tarjeta' as scenario,
         card_id,
         amount_usd,
         true as apply_cap

@@ -9,6 +9,7 @@ select
     count(*) filter (where is_impacted)                            as cards_impacted,
     count(*) filter (where is_capped)                              as cards_capped,
     sum(eligible_spend_usd)                                        as eligible_spend_usd,
+    -- sin redondear por tarjeta; la tabla de sensibilidad redondea por tarjeta (USD 512.908,27)
     sum(cashback_uncapped_usd)                                     as cost_without_cap_usd,
     sum(cashback_paid_usd)                                         as total_cost_usd,
     sum(cashback_usd)                                              as total_cost_unrounded_usd,

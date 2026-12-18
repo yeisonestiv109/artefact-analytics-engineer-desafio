@@ -187,7 +187,7 @@ def build() -> str:
             "value": float(s["total_cost_usd"]),
             "color": PURPLE if correct else "#9CA3AF",
             "tip": f'{s["scenario"]} · {fusd(float(s["total_cost_usd"]), 2)} · {fnum(s["cards_impacted"])} tarjetas'
-                   + ("" if correct else f' · {fnum(float(s["diff_vs_correct_pct"]), 1)} % vs correcto'),
+                   + ("" if correct else f' · {fnum(float(s["diff_vs_correct_pct"]), 1)} % vs escenario elegido'),
         })
     sections.append(f"""
 <section class="card hero" id="cashback">
@@ -207,11 +207,11 @@ def build() -> str:
     </div>
     <div>
       <h3>¿Qué pasa si se calcula distinto?</h3>
-      <p class="note">El costo correcto (morado) frente a errores comunes. Usar el flag <code>is_xb</code> subestima el costo 24 %, y olvidar el tope lo casi triplica.</p>
+      <p class="note">El costo del escenario elegido (morado) frente a errores comunes. Usar el flag <code>is_xb</code> subestima el costo 24 %, y olvidar el tope lo casi triplica.</p>
       {hbars(sens_rows, label_w=250, width=620, value_fmt=lambda v: fusd(v), aria="Costo del cashback por escenario")}
     </div>
   </div>
-  {table(["Escenario", "Tarjetas", "Costo USD", "Dif. vs correcto"],
+  {table(["Escenario", "Tarjetas", "Costo USD", "Dif. vs elegido"],
          [[s["scenario"], fnum(s["cards_impacted"]), fnum(float(s["total_cost_usd"]), 2),
            f'{fnum(float(s["diff_vs_correct_pct"]), 2)} %'] for s in sens], {1, 2, 3})}
 </section>""")

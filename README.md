@@ -10,7 +10,7 @@ independiente y un dashboard con la identidad de Masterplop.
 |---|---|
 | 1 · Código SQL | [`models/`](models/) (dbt, un `SELECT` por archivo) · SQL puro sin Jinja: `make sql` → `target/compiled/` |
 | 2 · Justificación de negocio | Este README (§3–§4) y el detalle en [`docs/decisiones.md`](docs/decisiones.md) |
-| 3 · Dashboard | [`dashboard/index.html`](dashboard/index.html): archivo autocontenido, se abre offline en el navegador · enlace público: _pendiente_ |
+| 3 · Dashboard | [`dashboard/index.html`](dashboard/index.html): archivo autocontenido, se abre offline en el navegador · enlace público: [https://yeisonestiv109.github.io/artefact-analytics-engineer-desafio/dashboard/](https://yeisonestiv109.github.io/artefact-analytics-engineer-desafio/dashboard/) |
 | Bonus · AI Log | [`docs/ai_log.md`](docs/ai_log.md) |
 
 ---
@@ -127,7 +127,7 @@ data/raw/db_transac.csv ──► staging ────────────�
   cashback con casos borde; se verificó que falla si se rompe el tope o se usa `is_xb` (*mutation testing*).
   (3) **Reconciliación independiente:** cada KPI se recalcula en pandas desde el CSV, sin seeds ni SQL,
   y debe coincidir al centavo.
-- **Escalabilidad:** la corrida completa toma ~5 s en DuckDB. El mismo proyecto corre en BigQuery o Snowflake
+- **Escalabilidad:** la corrida completa (`make all`, 2,4 M filas) toma ~35 s en DuckDB. El mismo proyecto corre en BigQuery o Snowflake
   cambiando el adaptador. Siguiente paso a mayor volumen: `fct_transactions` incremental por fecha.
 
 ```
