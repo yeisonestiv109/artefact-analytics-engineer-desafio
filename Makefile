@@ -20,8 +20,8 @@ profile:         ## Perfil de calidad del CSV crudo (hallazgos H1–H9 de docs/d
 build: check-data ## dbt: seeds + modelos + tests (data tests y unit tests) en orden del DAG
 	$(DBT) build $(DBTARGS)
 
-sql:             ## Compila el SQL puro (sin Jinja) en target/compiled/ para leerlo sin dbt
-	$(DBT) compile $(DBTARGS)
+sql:             ## Exporta el SQL puro de DuckDB (sin Jinja) a sql/: se lee y se corre sin dbt (DBeaver)
+	$(PY) -I scripts/export_plain_sql.py
 
 test:            ## Reconciliación independiente en pandas contra los marts
 	$(PY) -m pytest tests/python -q
@@ -33,7 +33,7 @@ lint:            ## Estilo SQL (sqlfluff + plantillas dbt) y Python (ruff)
 dashboard:       ## Genera dashboard/index.html desde los marts
 	$(PY) -I dashboard/build_dashboard.py
 
-all: build test dashboard ## Todo: datos → modelos → tests → dashboard
+all: build sql test dashboard ## Todo: datos → modelos → SQL puro → tests → dashboard
 
 clean:           ## Borra artefactos generados
 	rm -rf target logs masterplop.duckdb

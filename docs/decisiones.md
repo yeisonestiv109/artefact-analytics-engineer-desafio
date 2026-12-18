@@ -43,8 +43,8 @@
 - **Decisión:** proyecto dbt con capas `staging / intermediate / marts`, tests y documentación en YAML.
 - **Alternativas:** scripts `.sql` sueltos ejecutados desde Python. Más simple, pero sin linaje (`ref()`),
   sin tests declarativos ni documentación generada.
-- **Consecuencias:** cada archivo `.sql` es un `SELECT` legible. Para quien no use dbt, `make sql` deja
-  el SQL compilado (puro, sin Jinja) en `target/compiled/`.
+- **Consecuencias:** cada archivo `.sql` es un `SELECT` legible. Para quien no use dbt, `sql/` trae
+  el mismo pipeline en SQL puro de DuckDB (lo regenera `make sql` y `tests/python/test_plain_sql.py` comprueba que da las mismas tablas).
 
 ### D3 — Capas y contratos (dbt [S3] ≈ Medallion [S5])
 

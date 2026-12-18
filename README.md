@@ -8,7 +8,7 @@ independiente y un dashboard con la identidad de Masterplop.
 
 | Entregable | Dónde |
 |---|---|
-| 1 · Código SQL | [`models/`](models/) (dbt, un `SELECT` por archivo) · SQL puro sin Jinja: `make sql` → `target/compiled/` |
+| 1 · Código SQL | [`sql/`](sql/): **SQL puro de DuckDB**, listo para DBeaver. [`sql/masterplop_completo.sql`](sql/masterplop_completo.sql) reconstruye todo de punta a punta y un archivo por paso (`01_` … `19_`). Fuente: [`models/`](models/) (dbt, un `SELECT` por archivo); un test comprueba que ambos dan las mismas tablas |
 | 2 · Justificación de negocio | Este README (§3–§4) y el detalle en [`docs/decisiones.md`](docs/decisiones.md) |
 | 3 · Dashboard | [`dashboard/index.html`](dashboard/index.html): archivo autocontenido, se abre offline en el navegador · enlace público: [https://yeisonestiv109.github.io/artefact-analytics-engineer-desafio/dashboard/](https://yeisonestiv109.github.io/artefact-analytics-engineer-desafio/dashboard/) |
 | Bonus · AI Log | [`docs/ai_log.md`](docs/ai_log.md) |
@@ -59,11 +59,16 @@ Requisitos: Python 3.11+ y `make`. Copie los archivos del desafío a `data/raw/`
 
 ```bash
 make setup        # venv + dependencias con versiones fijadas
-make all          # verifica SHA-256 → dbt build (19 modelos + 64 tests) → reconciliación pytest → dashboard
+make all          # verifica SHA-256 → dbt build (19 modelos + 64 tests) → SQL puro → reconciliación pytest → dashboard
 open dashboard/index.html
 ```
 
-Otros comandos: `make profile` (perfil de calidad del CSV) · `make lint` (sqlfluff + ruff) · `make sql` (SQL compilado) ·
+**Sin Python (DBeaver + DuckDB en memoria, como sugiere el anexo del desafío):** abra
+[`sql/masterplop_completo.sql`](sql/masterplop_completo.sql) y ejecútelo como script. Usa rutas relativas a la
+raíz del repo (`data/raw/` y `seeds/`); si DBeaver corre desde otra carpeta, reemplácelas por la ruta absoluta.
+La última consulta devuelve la respuesta del cashback.
+
+Otros comandos: `make profile` (perfil de calidad del CSV) · `make lint` (sqlfluff + ruff) · `make sql` (regenera el SQL puro de `sql/`) ·
 `make help`.
 
 **Cambiar la campaña sin tocar SQL** (configuración como datos):
